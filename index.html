@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Our Timeless Love ❤️</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@400;500&family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#fdf6e3;
+  --ink:#3e2a1f;
+  --accent:#7b3f3f;
+  --border:#d6c6b2;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html, body {height:100%;}
+body{
+  background:radial-gradient(circle at top,#efe2c6,#c9b18a);
+  font-family:'Cormorant Garamond',serif;
+  color:var(--ink);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:0 20px;
+}
+.container{
+  width:100%;
+  max-width:420px;
+  background:var(--paper);
+  border:1px solid var(--border);
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 4px 6px rgba(0,0,0,.1);
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.hidden{display:none;}
+h1,h2{font-family:'Playfair Display',serif;margin-bottom:14px;}
+p{font-size:18px;line-height:1.6;text-align:justify;}
+input,button{
+  width:100%;
+  padding:14px;
+  font-size:18px;
+  margin:8px 0;
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-family:'Cormorant Garamond',serif;
+}
+button{cursor:pointer}
+.handwritten{
+  font-family:'Dancing Script',cursive;
+  font-size:18px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  padding:16px;
+  background:#fef7ec;
+  border-radius:12px;
+}
+.final-line{
+  opacity:0;
+  margin-top:18px;
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  font-weight:700;
+  color:var(--accent);
+  text-align:center;
+  transition:opacity 1.2s ease;
+}
+.final-line.show{opacity:1;}
+button.secondary{
+  background:none;
+  border:none;
+  font-size:18px;
+  font-family:'Dancing Script',cursive;
+  float:right;
+  color:var(--accent);
+}
+button.secondary::after{content:' →';font-weight:bold;}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:10px;
+}
+@media(max-width:600px){.grid{grid-template-columns:repeat(1, 1fr);}}
+.vintage-btn{
+  background:linear-gradient(145deg,#fdf0e3,#f7d6c3);
+  border:2px solid #a67c52;
+  border-radius:12px;
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  padding:12px;
+  transition: transform 0.14s ease;
+}
+.vintage-btn:hover{transform:scale(1.03);}
+#errorMsg{
+  font-family:'Dancing Script',cursive;
+  color:var(--accent);
+  margin-top:8px;
+}
+.grid img,
+.grid video {
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border-radius:12px;
+  border:1px solid var(--border);
+  transition: transform 0.12s ease;
+}
+.grid img:hover,
+.grid video:hover{transform:scale(1.02);}
+.back-btn{
+  margin-top:12px;
+  background:linear-gradient(145deg,#fdf0e3,#f7d6c3);
+  border:2px solid #a67c52;
+  border-radius:12px;
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  cursor:pointer;
+  padding:12px;
+}
+.back-btn:hover{transform:scale(1.03);}
+
+/* Modal tweaks for mobile long text */
+.modal-content { max-height: 78vh; overflow:auto; padding-bottom:18px; }
+
+/* small setting toggle */
+.toggle-row{display:flex;align-items:center;gap:8px;margin-top:6px;justify-content:center;}
+.toggle-btn{padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:#fff8f0;font-weight:600}
+</style>
+</head>
+
+<body>
+<!-- Background music persists from login -> menu unless user toggles settings -->
+<audio id="bgMusic" loop preload="none">
+  <source src="mp3/araw araw.aac" type="audio/aac">
+</audio>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+  <h2>To My Beloved</h2>
+  <input id="user" placeholder="Your Name">
+  <input id="pass" type="password" placeholder="Our Special Date">
+  <button onclick="doLogin()">Open With Love 💌</button>
+  <div id="errorMsg"></div>
+</div>
+
+<!-- ANNIVERSARY -->
+<div class="container hidden" id="reveal1">
+  <h1>Happy 5th Anniversary ❤️</h1>
+</div>
+
+<!-- LETTER -->
+<div class="container hidden" id="reveal2">
+  <div class="handwritten">
+    <p id="letterParagraph"></p>
+  </div>
+  <div id="finalLine" class="final-line">Mahal kita, ngayon at magpakailanman ❤️</div>
+  <button class="secondary" onclick="showKiligPopup()">Next</button>
+</div>
+
+<!-- KILIG -->
+<div class="container hidden" id="kiligPopup">
+  <h2>Hehe, kilig mode: ON! 🥰</h2>
+  <button onclick="goToMenu()">Continue</button>
+</div>
+
+<!-- MENU -->
+<div class="container hidden" id="menuBox">
+  <h2>Welcome to the Menu!</h2>
+
+  <!-- Setting: whether opening a letter should pause background music -->
+  <div style="font-size:14px;margin-bottom:10px;color:#5b4038;">
+    <div style="font-weight:700;margin-bottom:6px;">Audio setting</div>
+    <div style="font-size:15px;color:#7b3f3f;margin-bottom:8px;">Pause background music when opening a letter?</div>
+    <div class="toggle-row">
+      <button id="togglePauseBtn" class="toggle-btn" onclick="togglePauseSetting()">PAUSE ON</button>
+      <small style="color:#5b4038">If OFF, bg music will continue while letter audio plays</small>
+    </div>
+  </div>
+
+  <div class="grid">
+    <button class="vintage-btn" onclick="showSection('galleryBox')">Gallery</button>
+    <button class="vintage-btn" onclick="showSection('lettersBox')">Letters</button>
+    <button class="vintage-btn" onclick="showSection('playlistBox')">Playlist</button>
+    <button class="vintage-btn" onclick="startQuiz()">Quiz</button>
+    <button class="vintage-btn" onclick="toggleMusic()">Music On / Off</button>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="container hidden" id="galleryBox">
+  <h1>Our Memories ❤️</h1>
+  <div class="grid">
+    <!-- IMAGES (lazy loaded) -->
+    <a href="gallery/1.jpg" target="_blank"><img src="gallery/1.jpg" alt="Memory 1" loading="lazy"></a>
+    <a href="gallery/3.jpg" target="_blank"><img src="gallery/3.jpg" alt="Memory 2" loading="lazy"></a>
+    <a href="gallery/4.jpg" target="_blank"><img src="gallery/4.jpg" alt="Memory 3" loading="lazy"></a>
+    <a href="gallery/5.jpg" target="_blank"><img src="gallery/5.jpg" alt="Memory 4" loading="lazy"></a>
+    <a href="gallery/6.jpg" target="_blank"><img src="gallery/6.jpg" alt="Memory 5" loading="lazy"></a>
+    <a href="gallery/8.jpg" target="_blank"><img src="gallery/8.jpg" alt="Memory 6" loading="lazy"></a>
+    <a href="gallery/9.jpg" target="_blank"><img src="gallery/9.jpg" alt="Memory 7" loading="lazy"></a>
+    <a href="gallery/11.jpg" target="_blank"><img src="gallery/11.jpg" alt="Memory 8" loading="lazy"></a>
+    <a href="gallery/12.jpg" target="_blank"><img src="gallery/12.jpg" alt="Memory 9" loading="lazy"></a>
+    <a href="gallery/13.jpg" target="_blank"><img src="gallery/13.jpg" alt="Memory 10" loading="lazy"></a>
+    <a href="gallery/14.jpg" target="_blank"><img src="gallery/14.jpg" alt="Memory 11" loading="lazy"></a>
+    <a href="gallery/15.jpg" target="_blank"><img src="gallery/15.jpg" alt="Memory 12" loading="lazy"></a>
+    <a href="gallery/16.jpg" target="_blank"><img src="gallery/16.jpg" alt="Memory 13" loading="lazy"></a>
+    <a href="gallery/17.jpg" target="_blank"><img src="gallery/17.jpg" alt="Memory 14" loading="lazy"></a>
+    <a href="gallery/20.jpg" target="_blank"><img src="gallery/20.jpg" alt="Memory 15" loading="lazy"></a>
+    <a href="gallery/21.jpg" target="_blank"><img src="gallery/21.jpg" alt="Memory 16" loading="lazy"></a>
+    <a href="gallery/22.jpg" target="_blank"><img src="gallery/22.jpg" alt="Memory 17" loading="lazy"></a>
+    <a href="gallery/23.jpg" target="_blank"><img src="gallery/23.jpg" alt="Memory 18" loading="lazy"></a>
+    <a href="gallery/24.jpg" target="_blank"><img src="gallery/24.jpg" alt="Memory 19" loading="lazy"></a>
+    <a href="gallery/25.jpg" target="_blank"><img src="gallery/25.jpg" alt="Memory 20" loading="lazy"></a>
+    <a href="gallery/26.jpg" target="_blank"><img src="gallery/26.jpg" alt="Memory 21" loading="lazy"></a>
+    <a href="gallery/27.jpg" target="_blank"><img src="gallery/27.jpg" alt="Memory 22" loading="lazy"></a>
+    <a href="gallery/29.jpg" target="_blank"><img src="gallery/29.jpg" alt="Memory 23" loading="lazy"></a>
+    <a href="gallery/30.jpg" target="_blank"><img src="gallery/30.jpg" alt="Memory 24" loading="lazy"></a>
+    <a href="gallery/31.jpg" target="_blank"><img src="gallery/31.jpg" alt="Memory 25" loading="lazy"></a>
+    <a href="gallery/32.jpg" target="_blank"><img src="gallery/32.jpg" alt="Memory 26" loading="lazy"></a>
+    <a href="gallery/19.jpg" target="_blank"><img src="gallery/19.jpg" alt="Memory 27" loading="lazy"></a>
+
+    <!-- VIDEOS -->
+    <video controls preload="none">
+      <source src="gallery/7.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <video controls preload="none">
+      <source src="gallery/10c.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <video controls preload="none">
+      <source src="gallery/18a.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <video controls preload="none">
+      <source src="gallery/28d.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+  <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+</div>
+
+<!-- LETTERS -->
+<div class="container hidden" id="lettersBox">
+  <h1>Love Letters 💌</h1>
+
+  <div class="letters-container" style="display:flex;flex-direction:column;gap:14px;align-items:center;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <!-- Letter Cards -->
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 1</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">I am your home</p>
+        <button onclick="openLetter(0)">Read Letter</button>
+      </div>
+
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 2</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">Rest and Grow</p>
+        <button onclick="openLetter(1)">Read Letter</button>
+      </div>
+
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 3</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">Losing you feels like losing myself</p>
+        <button onclick="openLetter(2)">Read Letter</button>
+      </div>
+
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 4</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">Silent Battles, Shared Paths</p>
+        <button onclick="openLetter(3)">Read Letter</button>
+      </div>
+
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 5</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">NO WORDS CAN EXPRESS</p>
+        <button onclick="openLetter(4)">Read Letter</button>
+      </div>
+
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 6</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">Your Loudest Cheerleader</p>
+        <button onclick="openLetter(5)">Read Letter</button>
+      </div>
+
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 7</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">Cherished Beyond Words</p>
+        <button onclick="openLetter(6)">Read Letter</button>
+      </div>
+
+      <div class="letter-card" style="width:170px">
+        <h2 style="font-size:18px">Letter 8</h2>
+        <p class="handwritten" style="font-size:14px;padding:8px">Trying better for you</p>
+        <button onclick="openLetter(7)">Read Letter</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+</div>
+
+<!-- Popup Modal for Letter -->
+<div id="letterModal" class="modal hidden" aria-hidden="true">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeLetter()" style="font-size:26px;color:#f06666;cursor:pointer">&times;</span>
+    <p class="handwritten" id="letterText"></p>
+    <!-- Visible BACK button the user asked for -->
+    <button class="back-btn" style="margin-top:12px;" onclick="closeLetter()">← Back</button>
+  </div>
+</div>
+
+<!-- Audio elements for letters -->
+<audio id="music0" src="mp3/maybe alright in time.mp3" preload="none"></audio>
+<audio id="music1" src="mp3/Mundo.mp3" preload="none"></audio>
+<audio id="music2" src="mp3/palagi.mp3" preload="none"></audio>
+<audio id="music3" src="mp3/maybe tonight.mp3" preload="none"></audio>
+<audio id="music4" src="mp3/Earl Agustin - Pag Ibig ng Ikaw at Ako (Lyrics)_1766295978014.mp3" preload="none"></audio>
+<audio id="music5" src="mp3/kung maging tayo.aac" preload="none"></audio>
+<audio id="music6" src="mp3/aabutin basta.aac" preload="none"></audio>
+<audio id="music7" src="mp3/kumpas.aac" preload="none"></audio>
+<audio id="music8" src="mp3/pagtingin.aac" preload="none"></audio>
+
+<script>
+/* ===== Settings =====
+   pauseBgOnLetter: when true, opening a letter will pause background music (default true)
+   If false, background music will continue playing while letter audio plays.
+*/
+let pauseBgOnLetter = true;
+
+/* ===== UI toggle for setting (menu button) ===== */
+function updateToggleText(){
+  const btn = document.getElementById('togglePauseBtn');
+  if(!btn) return;
+  btn.textContent = pauseBgOnLetter ? 'PAUSE ON' : 'PAUSE OFF';
+  btn.style.background = pauseBgOnLetter ? '#fff0f0' : '#f0fff6';
+}
+function togglePauseSetting(){
+  pauseBgOnLetter = !pauseBgOnLetter;
+  updateToggleText();
+}
+
+/* ===== Background music (persists across nav) ===== */
+const music = document.getElementById("bgMusic");
+function playMusic(){ if (music) music.play().catch(e=>console.log("User interaction needed")); }
+function stopMusic(){ if (music){ try{ music.pause(); music.currentTime=0; }catch(e){} } }
+
+/* ===== Letters content & logic ===== */
+const letters = [
+`Tumakbo ka sa'kin, ha? Kapag naramdaman mong bigla kang kinakalaban ng mundo, run to me. Huwag kang matakot na magpakita ng kahinaan, dahil narito ako upang saluhin ka. Huwag kang magdalawang isip na mag sabi sa akin, dahil narito ako, handang damayan ka. I'll be your safe place, ang tahanan na hindi ka huhusgahan, kundi yayakapin ka ng buo.
+
+Kapag tila lahat ay nagsasabwatan laban sayo, don't hesitate to seek refuge in my arms. Sa bawat luha at buntong-hininga, handa akong makinig. We'll share the burden, bit by bit, hanggang sa lumiwanag muli ang iyong mundo. Ang mga pagod na balikat mo, ako na ang magpapasan.
+
+Tumakbo ka sa'kin, kahit gaano pa kalayo ang kailangan mong takbuhin. I'll meet you halfway, or even beyond, just to make sure you're okay. Hindi kita iiwan sa dilim — we'll find the light together.
+
+Kahit anong mangyari, tandaan mong hindi ka nag-iisa. We're in this together, laban sa mundo, laban sa mga pagsubok. Tumakbo ka sa'kin, at ipapaalala ko sa'yo na sa bawat laban, lagi mo akong kasama hindi lang bilang kasangga, kundi bilang taong hindi ka iwan, kahit ano pa ang mangyari.
+
+Alam kong nasanay kang lumaban mag-isa, kayanin lahat ng mag-isa. Alam kong nasanay kang harapin lahat ng problema mo habang wala kang sinasabihan na iba. Ngunit ngayon na nandito na ako, sana alam mong kapag pagod ka na handa akong maging pahinga mo. Ngayon na nandito na ako, sana alam mong meron kang ako para hawakan ang kamay mo at sabayan kang harapin ang hamon na ihaharap sa iyo ng mundo. Palagi kang may ako sa magulong mundo na ito — meron kang ako kapag tinalikuran ka ng mundo, at ng mga taong dating nangakong mananatili sa tabi mo.
+
+please never be scared to talk to me about your problems. you don't bother or annoy me. i will ALWAYSSSSS listen to you. `,
+`I hope this season wraps you in gentleness, the kind that quiets your mind, softens your heart, and reminds you that you are allowed to rest. I hope your days are filled with small joys, laughter that lingers, and moments that feel like home, even if it's just within yourself.
+
+As we step into a new year, I wish for you a life worth writing for a life that surprises you, teaches you, challenges you, and fills your story with moments that make your soul smile. I hope you lean into the beauty of being human, feel your own worth, and hold close the people and things that matter most. Thank you for being here, for being part of this little corner of connection. Your presence, your energy, your love — it matters more than words can say. So this Christmas, love, may you be gentle with yourself, may you savor the quiet magic around you, and may the year ahead give you reasons to dream, to grow, and to laugh harder than ever. `,
+`Tumakbo ka sa'kin, ha? Kapag naramdaman mong bigla kang kinakalaban ng mundo, run to me. Huwag kang matakot na magpakita ng kahinaan, dahil narito ako upang saluhin ka. Huwag kang magdalawang isip na magsabi sa akin, dahil narito ako, handang damayan ka. I'll be your safe place, ang tahanan na hindi ka huhusgahan, kundi yayakapin ka ng buo.
+
+Kapag tila lahat ay nagsasabwatan laban sayo, don't hesitate to seek refuge in my arms. Sa bawat luha at buntong-hininga, handa akong makinig. We'll share the burden, bit by bit, hanggang sa lumiwanag muli ang iyong mundo. Ang mga pagod na balikat mo, ako na ang magpapasan.
+
+Tumakbo ka sa'kin, kahit gaano pa kalayo ang kailangan mong takbuhin. I'll meet you halfway, or even beyond, just to make sure you're okay. Hindi kita iiwan sa dilim we'll find the light together.
+
+Kahit anong mangyari, tandaan mong hindi ka nag-iisa. We're in this together, laban sa mundo, laban sa mga pagsubok. Tumakbo ka sa'kin, at ipapaalala ko sa'yo na sa bawat laban, lagi mo akong kasama hindi lang bilang kasangga, kundi bilang taong hindi ka iwan, kahit ano pa ang mangyari.
+
+Alam kong nasanay kang lumaban mag-isa, kayanin lahat mag-isa. Alam kong nasanay kang harapin lahat ng problema mo habang wala kang sinasabihan na iba. Ngunit ngayon na nandito na ako, sana alam mong kapag pagod ka na handa akong maging pahinga mo. Ngayon na nandito na ako, sana alam mong meron kang ako para hawakan ang kamay mo at sabayan kang harapin ang hamon na ihaharap sa iyo ng mundo. Palagi kang may ako sa magulong mundo na ito meron kang ako kapag tinalikuran ka ng mundo, at ng mga taong dating nangakong mananatili sa tabi mo.
+Please never be scared to talk to me about your problems. You don't bother or annoy me. I will ALWAYSSSSS listen to you.`,
+`I hope this season wraps you in gentleness, the kind that quiets your mind, softens your heart, and reminds you that you are allowed to rest. I hope your days are filled with small joys, laughter that lingers, and moments that feel like home, even if it's just within yourself.
+
+As we step into a new year, I wish for you a life worth writing for a life that surprises you, teaches you, challenges you, and fills your story with moments that make your soul smile. I hope you lean into the beauty of being human, feel your own worth, and hold close the people and things that matter most. Thank you for being here, for being part of this little corner of connection. Your presence, your energy, your love it matters more than words can say. So this Christmas, love, may you be gentle with yourself, may you savor the quiet magic around you, and may the year ahead give you reasons to dream, to grow, and to laugh harder than ever.`,
+`Mas pipiliin kong intindihin ka. Hindi dahil madali, kundi mahal kita.
+
+It's not always about who's right or wrong. Sometimes, it's about understanding why someone feels hurt, tired, or silent.
+
+I choose to be patient with you, not because I'm weak, but because I know how it feels to need someone who stays.
+
+At the end of the day, gusto ko lang malaman mo hindi ko ito ginagawa para matawag na mabait. Ginagawa ko 'to kasi ayokong mawala ka sa simpleng pride lang. `,
+`Kahit gaano pa kalayo, kahit saan mang lupalop ng mundo, pangakong ikaw ang mananatili sa puso ko. Walang distansya ang kayang maglayo ng puso ko sa'yo. Magkalayo man tayo at wala ka sa tabi ko, hindi nito mababawasan ang pagmamahal na mayroon ako para sa'yo.
+
+Hindi ko man mahawakan ang mga kamay mo o mahaplos ang mukha mo sa tuwing malungkot at nag-iisa ka, ngunit pangakong handa kong gawin ang lahat makita lang kitang masaya. Hindi man kita matabihan dahil sa distansya na mayroon tayong dalawa, handa naman kitang samahan sa magdamag upang maramdaman mong hindi ko nais na maramdaman mong mag-isa.
+
+Hindi ako mabibigong abutin ka ng pagmamahal ko, dahil ito ang pagmamahal na hindi para sa iba, kundi para sa'yo, kahit pa pagitan nating dalawa ay oras at dagat. Pangakong mamahalin kita at mananatili sa aking puso't isipan.`,
+`Alam mo, kahit anong pilit kong ipaliwanag, kahit ilang beses kong sabihin, my love for you will always be greater than words could ever express.
+
+Paano nga ba ipapaliwanag ang pagmamahal na hindi nasusukat ng salita? How do I even begin to explain something so endless, so immeasurable?
+
+I love you in ways that words will never be enough to fully capture. It's in the way I remember the little things, the way I listen when you speak, the way I choose you, every single day, without hesitation.
+
+And if I could spend a lifetime proving it, I would. Because the truth is, even if I say, "I love you" a million times, it will never be enough to capture how much I truly do.`,
+`I just want to be the person who always supports you no matter where life takes you, no matter what you choose to do. I want to be there cheering you on, kahit sa mga simpleng bagay na minsan hindi napapansin ng iba.
+
+You don't have to be perfect. You don't have to achieve something big just to make me proud. Kasi sa totoo lang, kung sino ka ngayon, sapat na para maging proud ako sa'yo.
+
+And I don't want to be just someone who claps when things go right. I want to be the one who stays when things get tough, when you doubt yourself, when the world feels too loud or too heavy. I want to be the person who reminds you that you're doing enough and that you're worth it.
+
+Because your wins will be my wins. Your happiness will be my happiness. And when things don't go as planned, I'll still be right here, reminding you how far you've come and how strong you really are. I'll be the greatest fan of your life.
+
+I hope you're doing good. Please take good care of yourself. Don't push yourself too hard. Take a break if you're tired. You're doing great so far. Keep going and don't ever give up. I do wish you all the best.`,
+`Ang sarap pala sa puso, yung maramdaman kung gaano mo ako kamahal. You've made me feel so cherished, na para bang ako ang pinaka mahalaga sa mundo.
+
+You don't just love me, you made me feel seen, appreciated and valued in ways I never thought possible.
+
+Minsan, mahirap paniwalaan na ganito pala kasarap ang mahalin din ng totoo, na may taong kayang iparamdam na you are enough just the way you are. I felt a kind of love na hindi ko inakala na posible.
+
+I am forever thankful for this journey with you, kasi naman ikaw ang nagparamdam sakin na may halaga din pala talaga ako. I am forever thankful for this journey with you for showing me that I deserve to be loved in the purest way.
+
+And I will never forget how special you made me feel, because your love changed me. `,
+`I feel like I'm such a useless girlfriend sometimes. I can't make you as happy as you deserve to be, I keep repeating the same mistakes, and I always end up making you tired with my attitude. I know I don't put in enough effort, and I'm not like other girlfriends who seem better. I realize that I make you sad too often, and sometimes I treat you badly without meaning to.
+
+I'm truly sorry for every hurt I've caused you, and sorry for being the way I am. Sorry for not being the best girlfriend you deserve. I've tried my best, but I feel like I failed still. Please believe me when I say that I love you so much, more than anything. I may not be perfect, but my love for you is real and endless.
+
+I'm sorry baby, and I'll keep trying to be better for you.`
+];
+
+let currentMusic = null;
+let bgWasPlaying = false;
+
+/* ===== OPEN / CLOSE LETTERS =====
+   Behavior depends on pauseBgOnLetter setting:
+     - If pauseBgOnLetter === true: opening a letter will pause bg music (if playing),
+       play letter audio, and on close resume bg music (only if it was playing).
+     - If pauseBgOnLetter === false: bg music continues playing; letter audio will also play (overlap).
+*/
+function openLetter(index) {
+  const modal = document.getElementById("letterModal");
+  const text = document.getElementById("letterText");
+  if(!modal || !text) return;
+
+  // record whether bg music is playing now
+  bgWasPlaying = !!(music && !music.paused);
+
+  // Pause bg music only if setting says so
+  if(pauseBgOnLetter && bgWasPlaying){
+    stopMusic();
+  }
+
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+  text.innerText = letters[index] || "";
+
+  // Stop any previous letter music
+  if (currentMusic) {
+    try{ currentMusic.pause(); currentMusic.currentTime = 0; }catch(e){}
+  }
+
+  // Play music for this letter (if exists)
+  currentMusic = document.getElementById(`music${index}`);
+  if(currentMusic){
+    try{
+      currentMusic.currentTime = 0;
+      currentMusic.play().catch(()=>{/* may require user gesture on some browsers */});
+    }catch(e){}
+  } else {
+    currentMusic = null;
+  }
+}
+
+function closeLetter() {
+  const modal = document.getElementById("letterModal");
+  if(modal){
+    modal.classList.add("hidden");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  // Stop letter-specific music
+  if (currentMusic) {
+    try{
+      currentMusic.pause();
+      currentMusic.currentTime = 0;
+    }catch(e){}
+    currentMusic = null;
+  }
+
+  // If we paused bg music when opening, resume it now (only if it was playing before)
+  if(pauseBgOnLetter && bgWasPlaying){
+    playMusic();
+    bgWasPlaying = false;
+  }
+}
+
+/* ===== LOGIN / TYPING ===== */
+const allowedUsers=["ana jean sumido","ivan vendiola"];
+const correctPassword="12.24.21";
+const letterText=`To the love of my life,
+
+It started with a simple Hi parr ' then small talk until we admitted everything. Ikaw lang talaga... at kahit ilang ulit pa, ikaw pa rin ang pipiliin ko.
+
+Minsan, dumating yung taong hindi mo hinahanap pero siya pala ang sagot sa mga tahimik mong dasal. Ganun yung pagdating mo biglaan, pero ang gaan sa puso. After so many silent battles, we found our shared path and bigla akong nakahinga, feeling real, warm, safe. Hindi ko alam na may gano'n pa palang pagmamahal hanggang sa dumating ka.
+
+There were days I felt uselessna hindi ako sapat, na paulitulit akong nagkakamali. Pero you never left. You made me feel seen, appreciated, cherished beyond words na sapat ako kung sino ako. I'm trying better for you not because I'm weak, but because I know how it feels to need someone who stays.
+
+Sa dami ng taong dumaan, ikaw yung hindi ko kaya bitawan. Sa'yo, hindi kailangan magpanggap. You became my rare person yung presence na nagbibigay kaligayahan kahit magulo. You wrapped me in gentleness, filled my days with joys you became my home.
+
+Sa lahat ng bukas, ikaw pa rin at ikaw lang. Choosing you is the easiest truth my heart will ever hold. Thank you for everything babee HAPPY 5TH ANNIVERSARY!!!
+
+Mahal kita at mamahalin kita sa araw na lumipas, sa ngayon, "at sa lahat ng susunod na habang buhay ikaw lang ang iibigin ko."`;
+
+let i=0;
+function doLogin(){
+  const nameInput = (document.getElementById("user")?.value || "").trim().toLowerCase().replace(/\s+/g,'');
+  const pass = (document.getElementById("pass")?.value || "").trim();
+  const error = document.getElementById("errorMsg");
+  const normalizedUsers = allowedUsers.map(u => u.replace(/\s+/g,'').toLowerCase());
+
+  // start background music on login (user interaction)
+  playMusic();
+
+  if(!normalizedUsers.includes(nameInput) || pass !== correctPassword){
+    if(error) error.textContent = "Try again, love 💞";
+    return;
+  }
+  if(error) error.textContent="";
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("reveal1").classList.remove("hidden");
+  setTimeout(()=>{
+    document.getElementById("reveal1").classList.add("hidden");
+    document.getElementById("reveal2").classList.remove("hidden");
+    typeLetter();
+  },2000);
+}
+
+function typeLetter(){
+  if(i<letterText.length){
+    document.getElementById("letterParagraph").innerHTML+=letterText.charAt(i);
+    i++;
+    setTimeout(typeLetter,35);
+  }else{
+    setTimeout(()=>{const fl = document.getElementById("finalLine"); if(fl) fl.classList.add("show");},800);
+  }
+}
+
+/* ===== NAVIGATION =====
+   Background music is NOT stopped automatically when navigating between sections,
+   so it continues from login -> menu unless user toggles music off manually.
+*/
+function showKiligPopup(){ document.getElementById("reveal2").classList.add("hidden"); document.getElementById("kiligPopup").classList.remove("hidden"); }
+function goToMenu(){ hideAllSections(); document.getElementById("kiligPopup").classList.add("hidden"); document.getElementById("menuBox").classList.remove("hidden"); }
+function showMenu(){ hideAllSections(); document.getElementById("menuBox").classList.remove("hidden"); }
+function showSection(sectionId){ hideAllSections(); const sec = document.getElementById(sectionId); if(sec) sec.classList.remove("hidden"); }
+function hideAllSections(){['menuBox','galleryBox','lettersBox','playlistBox','quizBox','loginBox','reveal1','reveal2','kiligPopup','puzzleBox'].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.add('hidden');});}
+function toggleMusic(){ if(!music) return; if(music.paused){ playMusic(); } else { stopMusic(); } }
+
+/* ===== QUIZ (unchanged) ===== */
+const quizQuestions = [
+  {question:"What was the first thing I gave you?", options:["Shirt","Car","Ring"], answer:0, sweetMsg:"Awww, I knew you'd remember this 😘"},
+  {question:"During our online inuman, what did you drink?", options:["Tanduay Dark","So Nice","Water"], answer:1, sweetMsg:"Haha, that's right! Cheers 🥂"},
+  {question:"Ex in university series?", options:["Clyden","Kalix","Both"], answer:2, sweetMsg:"Yes! Both ❤️"},
+  {question:"What school am I in now?", options:["Iloilo Science Technology","West Visayas State University - Lambunao","West Visayas State University - Iloilo City"], answer:1, sweetMsg:"You remembered! 💖"},
+  {question:"Thing you gave me?", options:["Ring","Pera","Load"], answer:0, sweetMsg:"Correct! Ring 💍"},
+  {question:"My favorite color?", options:["Pink","Yellow","Purple"], answer:2, sweetMsg:"Right! Purple 💜"},
+  {question:"Friend who loves AFAM?", options:["Caryl","Kristine","Maryhope"], answer:0, sweetMsg:"Yes! Caryl 😏"},
+  {question:"I always look at your...?", options:["Feet","Knees","Nails"], answer:2, sweetMsg:"Correct! Nails 💅"},
+  {question:"When did I first say 'I LOVE YOU'?", options:["2nd Call","1st Call","3rd Call"], answer:0, sweetMsg:"2nd call, you remember ❤️"},
+  {question:"What year am I now?", type:"input", answer:"2nd year", sweetMsg:"Exactly! 😘"},
+  {question:"I always notice in your head?", type:"input", answer:"buhok", sweetMsg:"Bingo! Hair 💖"},
+  {question:"Carbonara ni Elyse tastes like?", type:"input", answer:"Lasang dagat", sweetMsg:"Yes, like the sea 🌊"},
+  {question:"I dislike being shouted at because?", type:"input", answer:"softhearted", sweetMsg:"Aww, softhearted 💕"},
+  {question:"I dislike being called beautiful, but what word (g...s)?", type:"input", answer:"gorgeous", sweetMsg:"Yes! Gorgeous 😍"},
+  {question:"Who is wilder?", type:"input", answer:"ikaw", sweetMsg:"Haha! You're right 😏"},
+  {question:"Who first chatted in RA?", type:"input", answer:"ako", sweetMsg:"Correct! 😘"}
+];
+
+let currentQuestion=0;
+let score=0;
+let quizTimer;
+
+function showQuestion(){
+  const quizBox=document.getElementById("quizContent");
+  if(!quizBox) return;
+  quizBox.innerHTML="";
+  if(currentQuestion>=quizQuestions.length){
+    quizBox.innerHTML=`
+      <h2>You scored ${score} / ${quizQuestions.length} ❤️</h2>
+      <button class="vintage-btn" onclick="startPuzzle()">Go to Puzzle 🧩</button>
+      <button class="back-btn" onclick="showMenu()">Back to Menu</button>
+    `;
+    return;
+  }
+  const q=quizQuestions[currentQuestion];
+  const questionElem=document.createElement("p");
+  questionElem.textContent=q.question;
+  quizBox.appendChild(questionElem);
+
+  if(q.type==="input"){
+    const input=document.createElement("input");
+    input.type="text";
+    input.placeholder="Your answer";
+    quizBox.appendChild(input);
+
+    const btn=document.createElement("button");
+    btn.textContent="Submit";
+    btn.className="vintage-btn";
+    btn.onclick=()=>{
+      clearTimeout(quizTimer);
+      if(input.value.trim().toLowerCase()===q.answer.toLowerCase()){score++;alert(q.sweetMsg);}
+      else{alert("Oops! Wrong 😘 "+q.sweetMsg);}
+      currentQuestion++;
+      showQuestion();
+    };
+    quizBox.appendChild(btn);
+    quizTimer=setTimeout(()=>{
+      alert("Time's up! 😢 Moving to next question");
+      currentQuestion++;
+      showQuestion();
+    },15000);
+  } else {
+    q.options.forEach((opt,index)=>{
+      const btn=document.createElement("button");
+      btn.textContent=opt;
+      btn.className="vintage-btn";
+      btn.onclick=()=>{
+        clearTimeout(quizTimer);
+        if(index===q.answer){score++;alert(q.sweetMsg);}
+        else{alert("Oops! Wrong 😘 "+q.sweetMsg);}
+        currentQuestion++;
+        showQuestion();
+      };
+      quizBox.appendChild(btn);
+    });
+    quizTimer=setTimeout(()=>{
+      alert("Time's up! 😢 Moving to next question");
+      currentQuestion++;
+      showQuestion();
+    },10000);
+  }
+}
+
+function startQuiz(){currentQuestion=0;score=0;hideAllSections();document.getElementById("quizBox").classList.remove("hidden");showQuestion();}
+
+/* ===== PUZZLE (unchanged) ===== */
+const PUZZLE_SIZE = 3;
+const PUZZLE_IMAGE = 'gallery/19.jpg';
+let puzzlePieces = [];
+let selectedPiece = null;
+let puzzleTime = 60; // 1 minute
+let puzzleInterval;
+let puzzleScore = 0; // New score for puzzle
+
+function startPuzzle(){
+  hideAllSections();
+  document.getElementById("puzzleBox").classList.remove("hidden");
+  const container = document.getElementById("puzzleGrid");
+  container.innerHTML="";
+  puzzlePieces=[];
+  selectedPiece = null;
+  puzzleScore = 0; // reset score
+  for(let i=0;i<PUZZLE_SIZE*PUZZLE_SIZE;i++){
+    const piece = document.createElement("div");
+    piece.dataset.correctIndex = i;
+    piece.dataset.currentIndex = i;
+    piece.style.backgroundImage=`url(${PUZZLE_IMAGE})`;
+    const row = Math.floor(i/PUZZLE_SIZE);
+    const col = i%PUZZLE_SIZE;
+    piece.style.backgroundSize = `${PUZZLE_SIZE*100}% ${PUZZLE_SIZE*100}%`;
+    piece.style.backgroundPosition = `-${col*100/(PUZZLE_SIZE-1)}% -${row*100/(PUZZLE_SIZE-1)}%`;
+    piece.style.width = '100%';
+    piece.style.paddingBottom = '100%';
+    piece.style.border = '1px solid #d6c6b2';
+    piece.style.cursor = 'pointer';
+    piece.style.borderRadius = '8px';
+    container.appendChild(piece);
+    puzzlePieces.push(piece);
+    piece.addEventListener('click', ()=>selectPiece(piece));
+  }
+  shufflePuzzle();
+  clearInterval(puzzleInterval);
+  puzzleTime = 60;
+  updatePuzzleTimer();
+  puzzleInterval = setInterval(()=>{
+    puzzleTime--;
+    updatePuzzleTimer();
+    if(puzzleTime <= 0){
+      clearInterval(puzzleInterval);
+      document.getElementById("puzzleMessage").textContent="⏰ Time's up! Puzzle over 😢";
+      alert(`Time's up! You scored ${puzzleScore} points on the puzzle 😢`);
+    }
+  },1000);
+}
+
+function updatePuzzleTimer(){
+  const el = document.getElementById("puzzleTimer");
+  if(el){
+    const min = Math.floor(puzzleTime/60);
+    const sec = String(puzzleTime%60).padStart(2,'0');
+    el.textContent = `Time left: ${min}:${sec}`;
+  }
+}
+
+function shufflePuzzle(){
+  const shuffled = puzzlePieces.map(p=>p.dataset.correctIndex).sort(()=>Math.random()-0.5);
+  puzzlePieces.forEach((p,i)=>{
+    p.dataset.currentIndex = shuffled[i];
+    const row = Math.floor(shuffled[i]/PUZZLE_SIZE);
+    const col = shuffled[i]%PUZZLE_SIZE;
+    p.style.backgroundPosition = `-${col*100/(PUZZLE_SIZE-1)}% -${row*100/(PUZZLE_SIZE-1)}%`;
+  });
+}
+
+function selectPiece(piece){
+  if(!selectedPiece){
+    selectedPiece = piece;
+    piece.style.border = '2px solid #7b3f3f';
+  } else {
+    const temp = selectedPiece.dataset.currentIndex;
+    selectedPiece.dataset.currentIndex = piece.dataset.currentIndex;
+    piece.dataset.currentIndex = temp;
+    const tempPos = selectedPiece.style.backgroundPosition;
+    selectedPiece.style.backgroundPosition = piece.style.backgroundPosition;
+    piece.style.backgroundPosition = tempPos;
+    selectedPiece.style.border = '1px solid #d6c6b2';
+    selectedPiece = null;
+    checkPuzzleSolved();
+  }
+}
+
+function checkPuzzleSolved(){
+  const solved = puzzlePieces.every(p => p.dataset.currentIndex == p.dataset.correctIndex);
+  if(solved){
+    clearInterval(puzzleInterval);
+    puzzleScore = 10; // Award 10 points for solving
+    document.getElementById("puzzleMessage").textContent = "🎉 Congratulations! Puzzle solved! ❤️";
+
+    // Show reward choices
+    const container = document.getElementById("puzzleGrid");
+    container.innerHTML = `
+      <p>🎁 Choose your reward for completing the puzzle! 🎁</p>
+      <button class="vintage-btn" onclick="showReward('kiss 🍫')">kiss 🍫</button>
+      <button class="vintage-btn" onclick="showReward('dede 🌹')">dede 🌹</button>
+      <button class="vintage-btn" onclick="showReward('ah ah 🤗')">ah ah 🤗</button>
+    `;
+  }
+}
+
+function showReward(reward){
+  const container = document.getElementById("puzzleGrid");
+  container.innerHTML = `
+    <h2>Congratulations! 🎉</h2>
+    <p>You earned ${puzzleScore} points and your reward is: <strong>${reward}</strong> ❤️</p>
+    <button class="back-btn" onclick="stopPuzzle();showMenu()">Back to Menu</button>
+  `;
+  document.getElementById("puzzleMessage").textContent = "";
+}
+
+function stopPuzzle(){
+  clearInterval(puzzleInterval);
+}
+
+/* initialize toggle UI */
+updateToggleText();
+
+/* Pause background music when tab hidden */
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) stopMusic(); });
+</script>
+</body>
+</html>
